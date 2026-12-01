@@ -12,6 +12,28 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       retries: 10
+  airflow:
+    image: apache/airflow:3.1.0-python3.12
+    container_name: olist_airflow
+    command: standalone
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      _PIP_ADDITIONAL_REQUIREMENTS: "psycopg[binary] python-dotenv pytest"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/project/src
+      - ./sql:/opt/project/sql
+      - ./tests:/opt/project/tests
+      - ./data:/opt/project/data
 
 volumes:
   pgdata:
