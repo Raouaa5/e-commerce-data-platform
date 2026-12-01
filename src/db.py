@@ -6,9 +6,9 @@ load_dotenv()  # reads .env and puts its values in environment variables
 
 
 def get_connection():
-    """Open a connection to the Olist database using settings from .env."""
+    """Open a connection to the Olist database using settings from the environment."""
     return psycopg.connect(
-        host="localhost",
+        host=os.getenv("POSTGRES_HOST", "localhost"),
         port=os.getenv("POSTGRES_PORT", "5432"),
         dbname=os.getenv("POSTGRES_DB"),
         user=os.getenv("POSTGRES_USER"),
